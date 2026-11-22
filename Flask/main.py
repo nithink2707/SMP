@@ -7,6 +7,8 @@ from psycopg2 import pool
 import requests
 import json
 import os
+import logging
+import time
 from functools import partial
 import aiohttp
 from concurrent.futures import ThreadPoolExecutor
@@ -27,17 +29,33 @@ def return_db(conn, discard=False):
 
 def check_all_positions():
     """Submit all open positions for price checks."""
-    conn = get_db()
-    discard = False
-    try:
-        with conn.cursor() as cursor:
-            cursor.execute("SELECT CA, Name, Initial FROM port WHERE SellBal IS NULL")
-            positions = cursor.fetchall()
-    except (psycopg2.OperationalError, psycopg2.InterfaceError):
-        discard = True
-        raise
-    finally:
-        return_db(conn, discard=discard)
+    attempts = 4
+    for attempt in range(attempts):
+        conn = get_db()
+        discard = False
+        retry = False
+        try:
+            with conn.cursor() as cursor:
+                cursor.execute("SELECT CA, Name, Initial FROM port WHERE SellBal IS NULL")
+                positions = cursor.fetchall()
+        except (psycopg2.OperationalError, psycopg2.InterfaceError):
+            discard = True
+            if attempt + 1 == attempts:
+                raise
+            logging.getLogger(__name__).warning(
+                "Database connection failed while loading positions; retrying (%d/%d)",
+                attempt + 1,
+                attempts,
+                exc_info=True,
+            )
+            retry = True
+        finally:
+            return_db(conn, discard=discard)
+
+        if retry:
+            time.sleep(2 ** attempt)
+            continue
+        break
 
     for start in range(0, len(positions), POSITION_BATCH_SIZE):
         position_executor.submit(
