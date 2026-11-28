@@ -335,7 +335,7 @@ def helius():
             fee_payer = transaction.get('feePayer')
             print(f'{tick} {fdv} {amount}')
 
-            if not tick or fdv is None or fdv <= 80000 or amount <= 0.025:
+            if not tick or fdv is None or fdv <= 30000 or amount <= 0.025:
                 continue
 
             conn = get_db()
