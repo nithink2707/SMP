@@ -329,13 +329,14 @@ def helius():
             print(f'data is {data}')
             token = data[0]
             tick = token.get('baseToken', {}).get('symbol')
+            liquidity = token.get('liquidity',{}).get('usd')
             fdv = token.get('fdv')
             native_transfers = transaction.get('nativeTransfers', [])
             amount = native_transfers[0].get('amount', 0) / 1e9 if native_transfers else 0
             fee_payer = transaction.get('feePayer')
             print(f'{tick} {fdv} {amount}')
 
-            if not tick or fdv is None or fdv <= 30000 or amount <= 0.025:
+            if not tick or fdv is None or fdv <= 30000 or amount <= 0.025 or liquidity<3000:
                 continue
 
             conn = get_db()
