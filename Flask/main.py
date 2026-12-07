@@ -335,7 +335,7 @@ def helius():
             native_transfers = transaction.get('nativeTransfers', [])
             amount = native_transfers[0].get('amount', 0) / 1e9 if native_transfers else 0
             fee_payer = transaction.get('feePayer')
-            print(f'{tick} {fdv} {amount} {liquidity}')
+            print(f'{tick} {fdv} {amount} {liquidity} {token.get('id')} {ca}')
 
             if not tick or fdv is None or fdv <= 30000 or amount <= 0.025 or liquidity is None or liquidity < 3000:
                 continue
