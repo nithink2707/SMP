@@ -25,6 +25,7 @@ response = requests.get(
 )
 response.raise_for_status()
 webhookwallets = response.json().get("accountAdresses")
+print(webhookwallets)
 
 DBURL = os.environ["DATABASE_URL"]
 JUPITER_API_KEY = 'jup_57fbd7106d63f2dbb6ff92bb12b964142875cbc238698678fdf69631c968bbb9'
