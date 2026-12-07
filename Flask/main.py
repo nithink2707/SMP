@@ -17,6 +17,15 @@ import aiohttp
 from concurrent.futures import ThreadPoolExecutor
 from apscheduler.schedulers.background import BackgroundScheduler
 
+webhook_id = "f5039e65-ba80-40d1-8b1d-b19c80f985e1"
+response = requests.get(
+    f"https://mainnet.helius-rpc.com/v0/webhooks/{webhook_id}",
+    params={"api-key": "2f1a22fb-4934-4a1e-9731-4a629530e5db"},
+    timeout=10,
+)
+response.raise_for_status()
+webhookwallets = response.json().get("accountAdresses")
+
 DBURL = os.environ["DATABASE_URL"]
 JUPITER_API_KEY = 'jup_57fbd7106d63f2dbb6ff92bb12b964142875cbc238698678fdf69631c968bbb9'
 base = ['So11111111111111111111111111111111111111111','pumpCmXqMfrsAkQ5r49WcJnRayYRqmXz6ae8H7H9Dfn','So11111111111111111111111111111111111111112']
@@ -397,7 +406,7 @@ def helius():
             fee_payer = transaction.get('feePayer')
             print(f'{tick} {fdv} {amount} {liquidity} {token.get('id')} {ca}')
 
-            if not tick or fdv is None or fdv <= 30000 or amount <= 0.025 or liquidity is None or liquidity < 3000:
+            if not tick or fdv is None or fdv <= 30000 or amount <= 0.025 or liquidity is None or liquidity < 3000 or (fee_payer not in webhookwallets):
                 continue
 
             conn = get_db()

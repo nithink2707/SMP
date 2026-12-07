@@ -24,11 +24,13 @@
 
 # read = json.load(f)
 # print(read['bal'])
-import requests
+# import requests
 
-response = requests.get(f'https://api.dexscreener.com/tokens/v1/solana/7GPGqsfVK1gG88GuVEetrsVyDiikABTsj9B9aHEHpump',headers={"Accept":"*/*"})
-data = list(response.json())
-print(data[0]["fdv"])
+# response = requests.get(f'https://api.dexscreener.com/tokens/v1/solana/7GPGqsfVK1gG88GuVEetrsVyDiikABTsj9B9aHEHpump',headers={"Accept":"*/*"})
+# data = list(response.json())
+# print(data[0]["fdv"])
+
+
 
 
 
