@@ -9,6 +9,9 @@ import json
 import os
 import logging
 import time
+import threading
+from datetime import datetime, timezone
+from email.utils import parsedate_to_datetime
 from functools import partial
 import aiohttp
 from concurrent.futures import ThreadPoolExecutor
@@ -20,6 +23,11 @@ base = ['So11111111111111111111111111111111111111111','pumpCmXqMfrsAkQ5r49WcJnRa
 db_pool = psycopg2.pool.ThreadedConnectionPool(1,45,DBURL)
 position_executor = ThreadPoolExecutor(max_workers=20)
 POSITION_BATCH_SIZE = 100
+JUPITER_REQUEST_INTERVAL = 1.0
+JUPITER_MAX_REQUEST_ATTEMPTS = 5
+JUPITER_MAX_BACKOFF_SECONDS = 30
+_jupiter_request_lock = threading.Lock()
+_next_jupiter_request_at = 0.0
 
 def get_db():
     return db_pool.getconn()
@@ -129,24 +137,83 @@ def close_position(positions):
     except (requests.RequestException, ValueError) as error:
         print(f"Price check failed for position batch: {error}")
 
-def retry(mints, max_tries=4):
+def _jupiter_search(query):
+    global _next_jupiter_request_at
+
     if not JUPITER_API_KEY:
         raise RuntimeError("JUPITER_API_KEY environment variable is required")
 
+    for attempt in range(1, JUPITER_MAX_REQUEST_ATTEMPTS + 1):
+        with _jupiter_request_lock:
+            delay = _next_jupiter_request_at - time.monotonic()
+            if delay > 0:
+                time.sleep(delay)
+            _next_jupiter_request_at = time.monotonic() + JUPITER_REQUEST_INTERVAL
+
+        try:
+            response = requests.get(
+                "https://api.jup.ag/tokens/v2/search",
+                params={"query": query},
+                headers={"x-api-key": JUPITER_API_KEY},
+                timeout=10,
+            )
+        except (requests.ConnectionError, requests.Timeout):
+            if attempt == JUPITER_MAX_REQUEST_ATTEMPTS:
+                raise
+            delay = min(2 ** (attempt - 1), JUPITER_MAX_BACKOFF_SECONDS)
+            logging.getLogger(__name__).warning(
+                "Jupiter request failed; retrying in %.1f seconds (attempt %d/%d)",
+                delay,
+                attempt,
+                JUPITER_MAX_REQUEST_ATTEMPTS,
+                exc_info=True,
+            )
+            time.sleep(delay)
+            continue
+
+        if response.status_code == 429 or 500 <= response.status_code < 600:
+            if attempt == JUPITER_MAX_REQUEST_ATTEMPTS:
+                response.raise_for_status()
+
+            retry_after = response.headers.get("Retry-After")
+            try:
+                delay = max(0.0, float(retry_after))
+            except (TypeError, ValueError):
+                try:
+                    retry_at = parsedate_to_datetime(retry_after)
+                    if retry_at.tzinfo is None:
+                        retry_at = retry_at.replace(tzinfo=timezone.utc)
+                    delay = max(
+                        0.0,
+                        (retry_at - datetime.now(timezone.utc)).total_seconds(),
+                    )
+                except (TypeError, ValueError, OverflowError):
+                    delay = min(2 ** (attempt - 1), JUPITER_MAX_BACKOFF_SECONDS)
+
+            logging.getLogger(__name__).warning(
+                "Jupiter returned HTTP %d; retrying in %.1f seconds (attempt %d/%d)",
+                response.status_code,
+                delay,
+                attempt,
+                JUPITER_MAX_REQUEST_ATTEMPTS,
+            )
+            time.sleep(delay)
+            continue
+
+        response.raise_for_status()
+        return response.json()
+
+    raise RuntimeError("Jupiter request retry loop exited unexpectedly")
+
+
+def retry(mints, max_tries=4):
     pending = list(dict.fromkeys(mints))
     fdvs = {}
     for _ in range(max_tries):
         if not pending:
             break
 
-        response = requests.get(
-            "https://api.jup.ag/tokens/v2/search",
-            params={"query": ",".join(pending)},
-            headers={"x-api-key": JUPITER_API_KEY},
-            timeout=10,
-        )
-        response.raise_for_status()
-        tokens = response.json()
+        tokens = _jupiter_search(",".join(pending))
         if not isinstance(tokens, list):
             raise ValueError("Unexpected response from Jupiter token search")
 
@@ -313,14 +380,7 @@ def helius():
             seen_addresses.add(ca)
 
             try:
-                response = requests.get(
-                    'https://api.jup.ag/tokens/v2/search',
-                    params={'query': ca},
-                    headers={'x-api-key': JUPITER_API_KEY},
-                    timeout=10,
-                )
-                response.raise_for_status()
-                data = response.json()
+                data = _jupiter_search(ca)
             except (requests.RequestException, ValueError) as error:
                 print(f'Unable to fetch token data for {ca}: {error}')
                 continue
