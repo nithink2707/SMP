@@ -24,7 +24,7 @@ response = requests.get(
     timeout=10,
 )
 response.raise_for_status()
-webhookwallets = response.json().get("accountAdresses")
+webhookwallets = response.json().get("accountAddresses")
 print(webhookwallets)
 
 DBURL = os.environ["DATABASE_URL"]
