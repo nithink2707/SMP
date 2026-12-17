@@ -405,9 +405,10 @@ def helius():
             native_transfers = transaction.get('nativeTransfers', [])
             amount = native_transfers[0].get('amount', 0) / 1e9 if native_transfers else 0
             fee_payer = transaction.get('feePayer')
-            response =  requests.get("https://api.jup.ag/_datapi/v1/assets/search?query=9cRCn9rGT8V2imeM2BaKs13yhMEais3ruM3rPvTGpump&limit=3")
+            response =  requests.get(f"https://api.jup.ag/_datapi/v1/assets/search?query={ca}&limit=3")
             res = response.json()
             pro = res[0]['audit']['botHoldersPercentage']
+            print(pro)
             print(f'{tick} {fdv} {amount} {liquidity} {token.get('id')} {ca}')
 
             if not tick or fdv is None or fdv <= 30000 or amount <= 0.025 or pro < 40 or liquidity is None or liquidity < 3000 or (fee_payer not in webhookwallets):
