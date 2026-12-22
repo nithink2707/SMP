@@ -225,7 +225,7 @@ const BAKERY = ({ onBack }: { onBack: () => void }) => {
   const [dataIsLoaded, setDataIsLoaded] = useState(false);
 
     useEffect(() => {
-        fetch("https://classroom-vanilla-cathedral-signs.trycloudflare.com/bot")
+        fetch("https://bottle-invite-attempt-finals.trycloudflare.com/bot")
             .then((res) => res.json())
             .then((json) => {
                 setData(json.items);
@@ -352,7 +352,7 @@ function Chart({ choice, isDarkMode }: { choice: string; isDarkMode: boolean }) 
   const [data, setData] = useState([]);
 
   useEffect(() => {
-    fetch(`https://classroom-vanilla-cathedral-signs.trycloudflare.com/api/historical${choice}`)
+    fetch(`https://bottle-invite-attempt-finals.trycloudflare.com/api/historical${choice}`)
       .then(res => res.json())
       .then(raw => {
         const formatted = raw.Data.map(entry => ({
@@ -446,7 +446,7 @@ export default function App() {
   const [selected,setSelected] = useState("btc");
 
     useEffect(() => {
-        fetch("https://classroom-vanilla-cathedral-signs.trycloudflare.com/api")
+        fetch("https://bottle-invite-attempt-finals.trycloudflare.com/api")
             .then((res) => res.json())
             .then((json) => {
                 setData(json);
