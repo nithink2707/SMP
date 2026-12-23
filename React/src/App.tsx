@@ -274,7 +274,7 @@ return (!dataIsLoaded ? (
 
       <div className="flex flex-col items-start md:items-end gap-1 px-6 py-4 rounded-xl border border-tmain/20 bg-[color:var(--surface-container)] min-w-[180px]">
         <span className="text-tmain/40 text-[10px] font-black uppercase tracking-[0.2em]">Bot Portfolio Value</span>
-        <span className="text-4xl font-black text-tmain tabular-nums">{data[1]+value}</span>
+        <span className="text-4xl font-black text-tmain tabular-nums">Greater than {data[1]+value}</span>
       </div>
 
     </div>
