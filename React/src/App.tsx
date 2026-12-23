@@ -225,7 +225,7 @@ const BAKERY = ({ onBack }: { onBack: () => void }) => {
   const [dataIsLoaded, setDataIsLoaded] = useState(false);
 
     useEffect(() => {
-        fetch("https://bearing-knew-particularly-wages.trycloudflare.com/bot")
+        fetch("https://nested-mia-white-bind.trycloudflare.com/bot")
             .then((res) => res.json())
             .then((json) => {
                 setData(json.items);
@@ -352,7 +352,7 @@ function Chart({ choice, isDarkMode }: { choice: string; isDarkMode: boolean }) 
   const [data, setData] = useState([]);
 
   useEffect(() => {
-    fetch(`https://bearing-knew-particularly-wages.trycloudflare.com/api/historical${choice}`)
+    fetch(`https://nested-mia-white-bind.trycloudflare.com/api/historical${choice}`)
       .then(res => res.json())
       .then(raw => {
         const formatted = raw.Data.map(entry => ({
@@ -446,7 +446,7 @@ export default function App() {
   const [selected,setSelected] = useState("btc");
 
     useEffect(() => {
-        fetch("https://bearing-knew-particularly-wages.trycloudflare.com/api")
+        fetch("https://nested-mia-white-bind.trycloudflare.com/api")
             .then((res) => res.json())
             .then((json) => {
                 setData(json);
