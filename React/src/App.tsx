@@ -223,12 +223,18 @@ const P2PView = ({ onBack }: { onBack: () => void }) => {
 const BAKERY = ({ onBack }: { onBack: () => void }) => {
   const [data,setData] = useState<any[]>([]);
   const [dataIsLoaded, setDataIsLoaded] = useState(false);
+  const [value,setValue] = useState(0);
 
     useEffect(() => {
         fetch("https://nested-mia-white-bind.trycloudflare.com/bot")
             .then((res) => res.json())
             .then((json) => {
                 setData(json.items);
+                const changeTotal = json.items[7].reduce(
+                  (total: number, change: number | null) => total + (0.1 * (1 + (change ?? 0) / 100)),
+                  0
+                );
+                setValue(changeTotal);
                 setDataIsLoaded(true);
             });
     }, []); 
@@ -265,6 +271,12 @@ return (!dataIsLoaded ? (
         <span className="text-tmain/40 text-[10px] font-black uppercase tracking-[0.2em]">Bot Balance</span>
         <span className="text-4xl font-black text-tmain tabular-nums">{data[1]}</span>
       </div>
+
+      <div className="flex flex-col items-start md:items-end gap-1 px-6 py-4 rounded-xl border border-tmain/20 bg-[color:var(--surface-container)] min-w-[180px]">
+        <span className="text-tmain/40 text-[10px] font-black uppercase tracking-[0.2em]">Bot Portfolio Value</span>
+        <span className="text-4xl font-black text-tmain tabular-nums">{data[1]+value}</span>
+      </div>
+
     </div>
 
    {/* table*/}
