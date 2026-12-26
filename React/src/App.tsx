@@ -49,7 +49,7 @@ const GovernanceView = ({ onBack }: { onBack: () => void }) => {
     {
       name: "SMP Founding Members",
       votes: "5 Votes",
-      members: ["Tej", "Nithin", "Star", "Aditiya"],
+      members: ["PinkGuava", "Nithin", "Star", "Aditiya"],
       color: "bg-primary-container text-on-primary-container"
     },
     {
