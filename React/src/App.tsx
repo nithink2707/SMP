@@ -54,7 +54,7 @@ const GovernanceView = ({ onBack }: { onBack: () => void }) => {
       role: "Protocol & Treasury Oversight",
       votes: "10 Votes",
       voteWeight: 10,
-      members: ["Main DAO Entity"],
+      members: ["777"],
       color: "bg-primary dark:bg-orange-600 text-white"
     },
     {
@@ -192,7 +192,7 @@ const GovernanceView = ({ onBack }: { onBack: () => void }) => {
             <p className="text-[10px] font-black text-tmain uppercase tracking-widest mb-1">02 · Weighting</p>
             <h4 className="text-sm font-black text-white mb-1">Tiered Voting</h4>
             <p className="text-xs text-white/60 leading-relaxed">
-              10 votes for the Main DAO Entity and 5 votes per Founding Member keep strategic decisions aligned.
+              10 votes for 777 and 5 votes per Founding Member keep strategic decisions aligned.
             </p>
           </div>
           <div className="p-4 rounded-xl bg-black/25 border border-white/10">
