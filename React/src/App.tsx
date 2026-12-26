@@ -51,18 +51,6 @@ const GovernanceView = ({ onBack }: { onBack: () => void }) => {
       votes: "5 Votes",
       members: ["PinkGuava", "Nithin", "Star", "Aditiya"],
       color: "bg-primary-container text-on-primary-container"
-    },
-    {
-      name: "SMP Core",
-      votes: "2 Votes",
-      members: ["Akhil", "Manoj", "Raghu"],
-      color: "bg-secondary-container text-on-secondary-container"
-    },
-    {
-      name: "SMP Members",
-      votes: "1 Vote",
-      members: ["Sreejith", "Kapoor", "Ankit", "Nikhil", "DK"],
-      color: "bg-surface-container dark:bg-slate-800 text-on-surface dark:text-white"
     }
   ];
 
