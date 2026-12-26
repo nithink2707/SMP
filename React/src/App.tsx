@@ -299,17 +299,35 @@ const BAKERY = ({ onBack }: { onBack: () => void }) => {
   const [value,setValue] = useState(0);
 
     useEffect(() => {
-        fetch("https://newsletters-galleries-brick-rich.trycloudflare.com/bot")
-            .then((res) => res.json())
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 5000);
+        fetch("https://newsletters-galleries-brick-rich.trycloudflare.com/bot", { signal: controller.signal })
+            .then((res) => {
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                return res.json();
+            })
             .then((json) => {
-                setData(json.items);
-                const changeTotal = json.items[7].reduce(
-                  (total: number, change: number | null) => total + (0.1 * (1 + (change ?? 0) / 100)),
-                  0
-                );
-                setValue(changeTotal);
+                const items = Array.isArray(json?.items) ? json.items : [];
+                setData(items);
+                if (Array.isArray(items[7])) {
+                  const changeTotal = items[7].reduce(
+                    (total: number, change: number | null) => total + (0.1 * (1 + (change ?? 0) / 100)),
+                    0
+                  );
+                  setValue(changeTotal);
+                }
+            })
+            .catch(() => {
+                setData([]);
+            })
+            .finally(() => {
+                clearTimeout(timeout);
                 setDataIsLoaded(true);
             });
+        return () => {
+            clearTimeout(timeout);
+            controller.abort();
+        };
     }, []); 
 return (!dataIsLoaded ? (
   <div className="flex items-center justify-center h-screen">
@@ -531,12 +549,27 @@ export default function App() {
   const [selected,setSelected] = useState("btc");
 
     useEffect(() => {
-        fetch("https://newsletters-galleries-brick-rich.trycloudflare.com/api")
-            .then((res) => res.json())
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 5000);
+        fetch("https://newsletters-galleries-brick-rich.trycloudflare.com/api", { signal: controller.signal })
+            .then((res) => {
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                return res.json();
+            })
             .then((json) => {
                 setData(json);
+            })
+            .catch(() => {
+                setData({});
+            })
+            .finally(() => {
+                clearTimeout(timeout);
                 setDataIsLoaded(true);
             });
+        return () => {
+            clearTimeout(timeout);
+            controller.abort();
+        };
     }, []); 
 
 
@@ -551,9 +584,9 @@ export default function App() {
   }, [isDarkMode]);
     
   const items: Item[] = [
-  { img: sol, label: `Solana:${data.sol}$` },
-  { img: eth, label: `Ethereum:${data.eth}$` },
-  { img: bitcoin, label: `Bitcoin:${data.btc}$` },
+  { img: sol, label: `Solana:${data.sol ?? '--'}$` },
+  { img: eth, label: `Ethereum:${data.eth ?? '--'}$` },
+  { img: bitcoin, label: `Bitcoin:${data.btc ?? '--'}$` },
   ];
 
   const leftNav = ["BAKERY", "TREASURY"];
