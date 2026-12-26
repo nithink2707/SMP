@@ -27,6 +27,7 @@ import logo from "./images/1.png";
 import sol from "./images/sol.png";
 import eth from "./images/eth.png";
 import bitcoin from "./images/bitcoin.png";
+import { EducationView } from "./EducationView";
 
 {/* Governance View */ }
 
@@ -520,7 +521,7 @@ useEffect(() => {
 {/*Start of App8*/}
 
 export default function App() {
-  const [currentView, setCurrentView] = useState<'home' | 'TREASURY' | 'BAKERY' | 'P2P' | 'GOVERNANCE'>('home');
+  const [currentView, setCurrentView] = useState<'home' | 'TREASURY' | 'BAKERY' | 'P2P' | 'GOVERNANCE' | 'EDUCATION'>('home');
   const [isPrinting, setIsPrinting] = useState(false);
   const [printProgress, setPrintProgress] = useState(0);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -556,7 +557,7 @@ export default function App() {
   ];
 
   const leftNav = ["BAKERY", "TREASURY"];
-  const rightNav = [ "P2P", "GOVERNANCE"];
+  const rightNav = ["P2P", "GOVERNANCE", "EDUCATION"];
   const navItems = [...leftNav, ...rightNav];
 
   const handlePrint = () => {
@@ -706,6 +707,7 @@ return (
             else if (item === 'TREASURY') setCurrentView('TREASURY');
             else if (item === 'GOVERNANCE') setCurrentView('GOVERNANCE');
             else if (item === 'P2P') setCurrentView('P2P');
+            else if (item === 'EDUCATION') setCurrentView('EDUCATION');
             else setCurrentView('home');
           }}
           className={`${currentView === item ? 'text-tmain' : 'text-tmain/70'} hover:text-tmain transition`}
@@ -750,6 +752,7 @@ return (
                 else if (item === 'GOVERNANCE') setCurrentView('GOVERNANCE');
                 else if (item === 'TREASURY') setCurrentView('TREASURY');
                 else if (item === 'P2P') setCurrentView('P2P');
+                else if (item === 'EDUCATION') setCurrentView('EDUCATION');
                 else setCurrentView('home');
                 setIsMenuOpen(false);
               }}
@@ -836,7 +839,10 @@ return (
                     </li>
                   ))}
                 </ul>
-                <button className="bg-surface-container text-tmain border-surface-container px-8 py-4 rounded-full font-black shadow-[0_4px_0_0_var(--surface-container)] hover:translate-y-[2px] active:translate-y-[4px] transition-all border-4">
+                <button
+                  onClick={() => setCurrentView('EDUCATION')}
+                  className="bg-surface-container text-tmain border-surface-container px-8 py-4 rounded-full font-black shadow-[0_4px_0_0_var(--surface-container)] hover:translate-y-[2px] active:translate-y-[4px] transition-all border-4 cursor-pointer"
+                >
                   Read the Cookbook (Docs)
                 </button>
               </div>
@@ -848,6 +854,7 @@ return (
           {currentView === 'P2P' && <P2PView onBack={() => setCurrentView('home')} />}
           {currentView === 'GOVERNANCE' && <GovernanceView onBack={() => setCurrentView('home')} />}
           {currentView === 'BAKERY' && <BAKERY onBack={() => setCurrentView('home')} />}
+          {currentView === 'EDUCATION' && <EducationView onBack={() => setCurrentView('home')} />}
         </>
       )}
     </main>
