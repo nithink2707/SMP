@@ -226,7 +226,7 @@ const BAKERY = ({ onBack }: { onBack: () => void }) => {
   const [value,setValue] = useState(0);
 
     useEffect(() => {
-        fetch("https://motor-itunes-flexible-intervention.trycloudflare.com/bot")
+        fetch("https://newsletters-galleries-brick-rich.trycloudflare.com/bot")
             .then((res) => res.json())
             .then((json) => {
                 setData(json.items);
@@ -364,7 +364,7 @@ function Chart({ choice, isDarkMode }: { choice: string; isDarkMode: boolean }) 
   const [data, setData] = useState([]);
 
   useEffect(() => {
-    fetch(`https://motor-itunes-flexible-intervention.trycloudflare.com/api/historical${choice}`)
+    fetch(`https://newsletters-galleries-brick-rich.trycloudflare.com/api/historical${choice}`)
       .then(res => res.json())
       .then(raw => {
         const formatted = raw.Data.map(entry => ({
@@ -458,7 +458,7 @@ export default function App() {
   const [selected,setSelected] = useState("btc");
 
     useEffect(() => {
-        fetch("https://motor-itunes-flexible-intervention.trycloudflare.com/api")
+        fetch("https://newsletters-galleries-brick-rich.trycloudflare.com/api")
             .then((res) => res.json())
             .then((json) => {
                 setData(json);
