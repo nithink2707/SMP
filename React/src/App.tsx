@@ -38,88 +38,172 @@ interface Proposal {
   description: string;
 }
 
+interface VotingTier {
+  name: string;
+  role: string;
+  votes: string;
+  voteWeight: number;
+  members: string[];
+  color: string;
+}
+
 const GovernanceView = ({ onBack }: { onBack: () => void }) => {
   const tiers: VotingTier[] = [
     {
       name: "Entity",
+      role: "Protocol & Treasury Oversight",
       votes: "10 Votes",
+      voteWeight: 10,
       members: ["Main DAO Entity"],
       color: "bg-primary dark:bg-orange-600 text-white"
     },
     {
       name: "SMP Founding Members",
-      votes: "5 Votes",
+      role: "Kitchen Architects & Strategy",
+      votes: "5 Votes / Member",
+      voteWeight: 5,
       members: ["PinkGuava", "Nithin", "Star", "Aditiya"],
       color: "bg-primary-container text-on-primary-container"
     }
   ];
 
-  {/*Governance UI*/}
+  const totalVotes = tiers.reduce((sum, t) => sum + t.voteWeight * t.members.length, 0);
+  const totalMembers = tiers.reduce((sum, t) => sum + t.members.length, 0);
 
   return (
-    <motion.div 
+    <motion.div
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
-      className="max-w-6xl mx-auto px-6 py-12">
+      className="max-w-6xl mx-auto px-6 pt-10 pb-28"
+    >
+      <button
+        onClick={onBack}
+        className="inline-flex items-center gap-2 text-[color:var(--surface-container-text)] dark:text-slate-300 hover:text-tmain font-black transition-colors duration-200 mb-8 text-xs tracking-widest uppercase cursor-pointer"
+      >
+        <ArrowLeft size={14} />
+        Back to home
+      </button>
 
-        <button
-            onClick={onBack}
-            className="flex items-center gap-2 text-[color:var(--surface-container)] dark:text-[color:var(--surface-container-text)] hover:text-tmain font-bold transition-colors duration-200 mb-12 text-sm tracking-widest uppercase"
-            style={{ transition: "color 0.3s ease" }}
-          >
-            <ArrowLeft size={14} />
-            Back to home
-        </button>
-
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+      {/* Hero Header */}
+      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-8 mb-10 border-b-2 border-black/10 dark:border-white/10">
         <div>
-         <p className="text-[color:var(--surface-container)] dark:text-[color:var(--surface-container-text)] text-xs font-black uppercase tracking-[0.3em] mb-2">Samosa Money Printers</p>
-          <h1 className="text-4xl md:text-6xl font-black text-tmain tracking-tighter leading-none">GOVERNANCE</h1>
-          <p className="font-bold text-sm mt-3 max-w-sm text-[color:var(--surface-container)] dark:text-[color:var(--surface-container-text)]">
-            Voting power distributed across tiers — balanced decision-making from the kitchen.
+          <p className="text-[color:var(--surface-container-text)] dark:text-tmain/80 text-xs font-black uppercase tracking-[0.3em] mb-2">
+            Samosa Money Printers
           </p>
+          <h1 className="text-4xl md:text-6xl font-black text-tmain tracking-tighter leading-none [text-shadow:2px_2px_0_rgba(0,0,0,0.2)]">
+            GOVERNANCE
+          </h1>
+        </div>
+
+        <div className="inline-flex items-center divide-x divide-white/15 bg-[color:var(--surface-container)] border-2 border-tmain/50 rounded-xl shadow-[4px_4px_0_0_var(--tmain)] self-start lg:self-auto">
+          <div className="px-5 py-3 text-center">
+            <p className="text-[10px] font-black uppercase tracking-widest text-white/50">Total Power</p>
+            <p className="text-xl font-black text-tmain">{totalVotes} Votes</p>
+          </div>
+          <div className="px-5 py-3 text-center">
+            <p className="text-[10px] font-black uppercase tracking-widest text-white/50">Tiers</p>
+            <p className="text-xl font-black text-white">{tiers.length}</p>
+          </div>
+          <div className="px-5 py-3 text-center">
+            <p className="text-[10px] font-black uppercase tracking-widest text-white/50">Voters</p>
+            <p className="text-xl font-black text-white">{totalMembers}</p>
+          </div>
         </div>
       </div>
 
-     <div className="grid gap-6">
-  {tiers.map((tier, index) => (
-    <motion.div
-      key={tier.name}
-      initial={{ opacity: 0, x: -20 }}
-      animate={{ opacity: 1, x: 0 }}
-      transition={{ delay: index * 0.1 }}
-      className="bg-[color:var(--surface-container)] border-4 border-tmain/40 hover:border-tmain p-8 rounded-xl transition-all duration-200">
-      <div className="flex flex-col gap-4 mb-6">
-  <div>
-    <p className="text-tmain/40 text-xs font-black uppercase tracking-widest mb-1">Tier {String(index + 1).padStart(2, '0')}</p>
-    <h3 className="text-2xl font-black text-white">{tier.name}</h3>
-  </div>
-  <div className="self-start px-6 py-2 rounded-full font-black text-lg border-2 border-tmain text-tmain">
-    {tier.votes}
-  </div>
-</div>
-
-      <div className="flex flex-wrap gap-3">
-        {tier.members.map((member) => (
-          <div
-            key={member}
-            className="px-4 py-2 rounded-lg border-2 border-tmain/30 text-tmain/60 font-black text-sm"
+      {/* Tier Cards */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-7">
+        {tiers.map((tier, index) => (
+          <motion.div
+            key={tier.name}
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: index * 0.1 }}
+            className="group relative overflow-hidden bg-[color:var(--surface-container)] border-2 border-tmain/40 hover:border-tmain rounded-2xl transition-all duration-200 shadow-[6px_6px_0_0_rgba(0,0,0,0.28)] hover:shadow-[6px_6px_0_0_var(--tmain)] hover:-translate-y-0.5 flex flex-col justify-between"
           >
-            {member}
-          </div>
+            <div className="h-1.5 w-full bg-tmain/80 group-hover:bg-tmain transition-colors" />
+
+            <div className="p-7 flex-1 flex flex-col justify-between">
+              <div className="flex items-start justify-between gap-4 mb-8">
+                <div>
+                  <span className="text-tmain text-[11px] font-black uppercase tracking-[0.25em]">
+                    Tier {String(index + 1).padStart(2, '0')}
+                  </span>
+                  <h3 className="text-2xl md:text-3xl font-black text-white tracking-tight mt-1">
+                    {tier.name}
+                  </h3>
+                  <p className="text-xs font-semibold text-white/55 mt-1">{tier.role}</p>
+                </div>
+                <div className="shrink-0 px-4 py-1.5 rounded-lg font-black text-sm bg-tmain text-black shadow-[3px_3px_0_0_rgba(0,0,0,0.4)]">
+                  {tier.votes}
+                </div>
+              </div>
+
+              <div className="pt-5 border-t border-white/10">
+                <p className="text-[10px] font-black uppercase tracking-[0.2em] text-white/45 mb-3">
+                  Council Members ({tier.members.length})
+                </p>
+                <div className="flex flex-wrap gap-2.5">
+                  {tier.members.map((member) => (
+                    <div
+                      key={member}
+                      className="inline-flex items-center gap-2.5 px-3.5 py-2 rounded-xl bg-black/30 border border-white/10 hover:border-tmain/70 text-white font-bold text-sm transition-colors"
+                    >
+                      <span className="w-6 h-6 rounded-full bg-tmain/20 border border-tmain text-tmain font-black text-xs flex items-center justify-center">
+                        {member.charAt(0).toUpperCase()}
+                      </span>
+                      <span>{member}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </motion.div>
         ))}
       </div>
-    </motion.div>
-  ))}
-</div>
 
-<div className="mt-8 bg-[color:var(--surface-container)] border-4 border-tmain/40 p-10 rounded-xl text-center">
-  <Vote className="mx-auto mb-4 text-white w-12 h-12" />
-  <h2 className="text-2xl font-black text-white mb-3">DAO GOVERNANCE STRUCTURE</h2>
-  <p className="text-tmain/40 font-medium max-w-2xl mx-auto text-sm leading-relaxed">
-    Voting power in Samosa Money Printers is distributed across tiers to ensure balanced decision-making and reward long-term commitment to the kitchen.
-  </p>
-</div>
+      {/* DAO Governance Structure */}
+      <div className="mt-10 bg-[color:var(--surface-container)] border-2 border-tmain/40 p-8 rounded-2xl shadow-[6px_6px_0_0_rgba(0,0,0,0.22)]">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+          <div className="flex items-center gap-3.5">
+            <div className="w-11 h-11 rounded-xl bg-tmain text-black flex items-center justify-center shrink-0 shadow-[3px_3px_0_0_rgba(0,0,0,0.35)]">
+              <Vote className="w-5 h-5" />
+            </div>
+            <div>
+              <h2 className="text-xl font-black text-white tracking-tight">
+                DAO GOVERNANCE STRUCTURE
+              </h2>
+              <p className="text-white/60 font-medium text-xs sm:text-sm mt-0.5">
+                Balanced decision-making designed to reward long-term commitment to the kitchen.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-6 border-t border-white/10">
+          <div className="p-4 rounded-xl bg-black/25 border border-white/10">
+            <p className="text-[10px] font-black text-tmain uppercase tracking-widest mb-1">01 · Quorum</p>
+            <h4 className="text-sm font-black text-white mb-1">Balanced Control</h4>
+            <p className="text-xs text-white/60 leading-relaxed">
+              Entity &amp; Founding Members share governance weight so no single seat dominates kitchen proposals.
+            </p>
+          </div>
+          <div className="p-4 rounded-xl bg-black/25 border border-white/10">
+            <p className="text-[10px] font-black text-tmain uppercase tracking-widest mb-1">02 · Weighting</p>
+            <h4 className="text-sm font-black text-white mb-1">Tiered Voting</h4>
+            <p className="text-xs text-white/60 leading-relaxed">
+              10 votes for the Main DAO Entity and 5 votes per Founding Member keep strategic decisions aligned.
+            </p>
+          </div>
+          <div className="p-4 rounded-xl bg-black/25 border border-white/10">
+            <p className="text-[10px] font-black text-tmain uppercase tracking-widest mb-1">03 · Stewardship</p>
+            <h4 className="text-sm font-black text-white mb-1">Long-Term Alignment</h4>
+            <p className="text-xs text-white/60 leading-relaxed">
+              Built to reward consistent stewardship across treasury, recipes, and community initiatives.
+            </p>
+          </div>
+        </div>
+      </div>
     </motion.div>
   );
 };
