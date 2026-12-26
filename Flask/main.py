@@ -294,10 +294,28 @@ def fetch():
 def hfetch(curr):
     response = requests.get('https://data-api.coindesk.com/spot/v1/historical/days',
     params={"market":"kraken","instrument":f"{curr}-USD","limit":10,"aggregate":1,"fill":"true","apply_mapping":"true","response_format":"JSON","api_key":"3318b81f3e11391668abf4c54800baf9067c6c643921c68ae47628b18aa4e131"},
-    headers={"Content-type":"application/json; charset=UTF-8"}
+    headers={"Content-type":"application/json; charset=UTF-8"},
+    timeout=(5, 15),
 )
+    response.raise_for_status()
     data = response.json()
+    if not isinstance(data, dict) or not isinstance(data.get("Data"), list):
+        raise ValueError("CoinDesk response did not contain historical data")
     return data
+
+def historical_response(curr):
+    try:
+        return jsonify(hfetch(curr))
+    except requests.RequestException as error:
+        app.logger.warning(
+            "CoinDesk historical request failed for %s (%s)",
+            curr,
+            type(error).__name__,
+        )
+        return jsonify({"error": "Historical market data is temporarily unavailable."}), 502
+    except ValueError:
+        app.logger.warning("CoinDesk returned an invalid historical response for %s", curr)
+        return jsonify({"error": "Historical market data is temporarily unavailable."}), 502
 
 def check_position(positions):
     if not positions:
@@ -474,18 +492,15 @@ def api():
 
 @app.route('/api/historicalbtc')
 def histb():
-    data = hfetch("BTC")
-    return jsonify(data)
+    return historical_response("BTC")
 
 @app.route('/api/historicaleth')
 def histe():
-    data = hfetch("ETH")
-    return jsonify(data)
+    return historical_response("ETH")
 
 @app.route('/api/historicalsol')
 def hists():
-    data = hfetch("SOL")
-    return jsonify(data)
+    return historical_response("SOL")
 
 
 

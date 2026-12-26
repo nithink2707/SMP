@@ -362,12 +362,27 @@ function Dropdown({ selected, setSelected }: { selected: string; setSelected: (v
 function Chart({ choice, isDarkMode }: { choice: string; isDarkMode: boolean }) {
   const chartref = useRef<HTMLDivElement>(null);
   const [data, setData] = useState([]);
+  const [error, setError] = useState('');
 
   useEffect(() => {
+    let cancelled = false;
+    setData([]);
+    setError('');
+
     fetch(`https://motor-itunes-flexible-intervention.trycloudflare.com/api/historical${choice}`)
-      .then(res => res.json())
+      .then(async res => {
+        const body = await res.json();
+        if (!res.ok) {
+          throw new Error(body.error || `Request failed (${res.status})`);
+        }
+        if (!Array.isArray(body.Data)) {
+          throw new Error('Historical data is missing from the response');
+        }
+        return body;
+      })
       .then(raw => {
-        const formatted = raw.Data.map(entry => ({
+        if (cancelled) return;
+        const formatted = raw.Data.map((entry: any) => ({
           time: entry.TIMESTAMP,
           close: entry.CLOSE,
           high: entry.HIGH,
@@ -375,7 +390,16 @@ function Chart({ choice, isDarkMode }: { choice: string; isDarkMode: boolean }) 
           open: entry.OPEN
         }));
         setData(formatted);
+      })
+      .catch(error => {
+        if (!cancelled) {
+          setError(error instanceof Error ? error.message : 'Unable to load historical data');
+        }
       });
+
+    return () => {
+      cancelled = true;
+    };
   }, [choice]);
 
 useEffect(() => {
@@ -442,7 +466,17 @@ useEffect(() => {
   };
 }, [data, isDarkMode]);
 
-  return <div ref={chartref} className="w-full h-[350px]" />;
+  return (
+    <div className="w-full">
+      {error ? (
+        <p role="alert" className="flex h-[350px] items-center justify-center text-red-500">
+          {error}
+        </p>
+      ) : (
+        <div ref={chartref} className="w-full h-[350px]" />
+      )}
+    </div>
+  );
 }
 
 {/*Start of App8*/}
