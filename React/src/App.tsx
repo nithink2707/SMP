@@ -619,7 +619,9 @@ export default function App() {
 return (
   !dataIsLoaded ?<div className="flex items-center justify-center h-screen">
     <p className="text-tmain font-black text-xl animate-pulse">LOADING THE RECIPES TO COOK...</p>
-  </div>: (
+  </div>: currentView === 'EDUCATION' ? (
+    <EducationView onBack={() => setCurrentView('home')} />
+  ) : (
 
     <div className="min-h-screen overflow-x-hidden"
     style={{
@@ -887,7 +889,6 @@ return (
           {currentView === 'P2P' && <P2PView onBack={() => setCurrentView('home')} />}
           {currentView === 'GOVERNANCE' && <GovernanceView onBack={() => setCurrentView('home')} />}
           {currentView === 'BAKERY' && <BAKERY onBack={() => setCurrentView('home')} />}
-          {currentView === 'EDUCATION' && <EducationView onBack={() => setCurrentView('home')} />}
         </>
       )}
     </main>

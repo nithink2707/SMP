@@ -3,7 +3,6 @@ import {
   AlertTriangle,
   ArrowLeft,
   BadgeDollarSign,
-  BookOpen,
   CandlestickChart,
   Check,
   ChevronLeft,
@@ -167,7 +166,7 @@ export const EducationView = ({ onBack }: { onBack: () => void }) => {
 
   return (
     <div
-      className={`min-h-screen w-full transition-colors duration-200 pb-14 ${bgPage}`}
+      className={`min-h-screen w-full transition-colors duration-200 ${bgPage}`}
       style={{ fontFamily: '"Inter", system-ui, -apple-system, sans-serif' }}
     >
       {/* Docs Top Header (64px) */}
@@ -266,7 +265,7 @@ export const EducationView = ({ onBack }: { onBack: () => void }) => {
       {/* Main 3-Column Docs Shell */}
       <div className="max-w-screen-2xl mx-auto px-4 sm:px-6 md:px-8 flex">
         {/* Left Sidebar (288px) */}
-        <aside className="hidden lg:flex flex-col justify-between w-72 shrink-0 sticky top-16 h-[calc(100vh-64px-36px)] py-4 pr-4">
+        <aside className="hidden lg:flex flex-col w-72 shrink-0 sticky top-16 h-[calc(100vh-64px)] py-4 pr-4">
           <nav className="space-y-0.5 overflow-y-auto pr-1">
             {EDUCATION_PAGES.map((page) => {
               const active = page.id === currentPage.id;
@@ -286,16 +285,6 @@ export const EducationView = ({ onBack }: { onBack: () => void }) => {
               );
             })}
           </nav>
-
-          {/* Footer Badge */}
-          <div className="pt-3">
-            <div
-              className={`flex items-center gap-2.5 px-3.5 py-2.5 rounded-lg border text-xs font-medium ${bgCard} ${mutedColor}`}
-            >
-              <BookOpen className="w-4 h-4 shrink-0" />
-              <span>Samosa Money Printers · Docs</span>
-            </div>
-          </div>
         </aside>
 
         {/* Main Content Column */}
@@ -469,14 +458,11 @@ export const EducationView = ({ onBack }: { onBack: () => void }) => {
                 </button>
               )}
             </div>
-
-            {/* Timestamp Footer */}
-            <p className={`mt-6 text-sm ${mutedColor}`}>{currentPage.lastUpdated}</p>
           </div>
         </main>
 
         {/* Right Spacer + Bottom-Right 3-Way Theme Switcher */}
-        <aside className="hidden xl:flex flex-col justify-end w-56 shrink-0 sticky top-16 h-[calc(100vh-64px-36px)] py-4 pl-4">
+        <aside className="hidden xl:flex flex-col justify-end w-56 shrink-0 sticky top-16 h-[calc(100vh-64px)] py-4 pl-4">
           <div className="flex justify-end">
             <div
               role="radiogroup"
