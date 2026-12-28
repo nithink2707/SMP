@@ -299,7 +299,7 @@ const BAKERY = ({ onBack }: { onBack: () => void }) => {
   const [value,setValue] = useState(0);
 
     useEffect(() => {
-        fetch("https://sega-infants-declaration-events.trycloudflare.com/bot")
+        fetch("https://silver-worcester-textbooks-track.trycloudflare.com/bot")
             .then((res) => res.json())
             .then((json) => {
                 setData(json.items);
@@ -437,7 +437,7 @@ function Chart({ choice, isDarkMode }: { choice: string; isDarkMode: boolean }) 
   const [data, setData] = useState([]);
 
   useEffect(() => {
-    fetch(`https://sega-infants-declaration-events.trycloudflare.com/api/historical${choice}`)
+    fetch(`https://silver-worcester-textbooks-track.trycloudflare.com/api/historical${choice}`)
       .then(res => res.json())
       .then(raw => {
         const formatted = raw.Data.map(entry => ({
@@ -531,7 +531,7 @@ export default function App() {
   const [selected,setSelected] = useState("btc");
 
     useEffect(() => {
-        fetch("https://sega-infants-declaration-events.trycloudflare.com/api")
+        fetch("https://silver-worcester-textbooks-track.trycloudflare.com/api")
             .then((res) => res.json())
             .then((json) => {
                 setData(json);
