@@ -302,27 +302,14 @@ const BAKERY = ({ onBack }: { onBack: () => void }) => {
         fetch("https://sega-infants-declaration-events.trycloudflare.com/bot")
             .then((res) => res.json())
             .then((json) => {
-                const items = Array.isArray(json?.items) ? json.items : [];
-                setData(items);
-                if (Array.isArray(items[7])) {
-                  const changeTotal = items[7].reduce(
-                    (total: number, change: number | null) => total + (0.1 * (1 + (change ?? 0) / 100)),
-                    0
-                  );
-                  setValue(changeTotal);
-                }
-            })
-            .catch(() => {
-                setData([]);
-            })
-            .finally(() => {
-                clearTimeout(timeout);
+                setData(json.items);
+                const changeTotal = json.items[7].reduce(
+                  (total: number, change: number | null) => total + (0.1 * (1 + (change ?? 0) / 100)),
+                  0
+                );
+                setValue(changeTotal);
                 setDataIsLoaded(true);
             });
-        return () => {
-            clearTimeout(timeout);
-            controller.abort();
-        };
     }, []); 
 return (!dataIsLoaded ? (
   <div className="flex items-center justify-center h-screen">
@@ -548,19 +535,9 @@ export default function App() {
             .then((res) => res.json())
             .then((json) => {
                 setData(json);
-            })
-            .catch(() => {
-                setData({});
-            })
-            .finally(() => {
-                clearTimeout(timeout);
                 setDataIsLoaded(true);
             });
-        return () => {
-            clearTimeout(timeout);
-            controller.abort();
-        };
-    }, []); 
+    }, []);  
 
 
   {/*Light/Dark Toggle Logic*/}
