@@ -292,11 +292,40 @@ def fetch():
     return l
 
 def hfetch(curr):
-    response = requests.get('https://data-api.coindesk.com/spot/v1/historical/days',
-    params={"market":"kraken","instrument":f"{curr}-USD","limit":10,"aggregate":1,"fill":"true","apply_mapping":"true","response_format":"JSON","api_key":"3318b81f3e11391668abf4c54800baf9067c6c643921c68ae47628b18aa4e131"},
-    headers={"Content-type":"application/json; charset=UTF-8"}
-)
-    data = response.json()
+    coin_id = {
+        "BTC": "bitcoin",
+        "ETH": "ethereum",
+        "SOL": "solana",
+    }.get(curr.upper())
+    if coin_id is None:
+        raise ValueError(f"Unsupported historical currency: {curr}")
+
+    api_key = "CG-bm9T4UzcoM6E2Tq7acDFPjJz"
+
+    response = requests.get(
+        f"https://api.coingecko.com/api/v3/coins/{coin_id}/ohlc",
+        params={"vs_currency": "usd", "days": "14"},
+        headers={"x-cg-demo-api-key": api_key},
+        timeout=10,
+    )
+    response.raise_for_status()
+    candles = response.json()
+    if not isinstance(candles, list):
+        raise ValueError("Unexpected response from CoinGecko OHLC endpoint")
+
+    data = []
+    for candle in candles:
+        if not isinstance(candle, list) or len(candle) != 5:
+            raise ValueError("Unexpected candle format from CoinGecko OHLC endpoint")
+
+        timestamp, open_price, high, low, close = candle
+        data.append({
+            "TIMESTAMP": int(timestamp // 1000),
+            "OPEN": open_price,
+            "HIGH": high,
+            "LOW": low,
+            "CLOSE": close,
+        })
     return data
 
 def check_position(positions):
