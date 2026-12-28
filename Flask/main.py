@@ -326,7 +326,7 @@ def hfetch(curr):
             "LOW": low,
             "CLOSE": close,
         })
-    return data
+    return {"Data": data}
 
 def check_position(positions):
     if not positions:
